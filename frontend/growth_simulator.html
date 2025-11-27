@@ -1,0 +1,170 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <title>What-if Growth Simulator – FishFarm AI</title>
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <script src="https://cdn.tailwindcss.com"></script>
+  <style>
+    body {
+      min-height: 100vh;
+      background: radial-gradient(circle at 5% 0%, #22c55e 0, #020617 45%, #0b1120 100%);
+    }
+  </style>
+</head>
+<body class="text-slate-100">
+  <div class="max-w-5xl mx-auto px-4 py-6 lg:py-8">
+    <!-- Header -->
+    <header class="flex items-center justify-between mb-6">
+      <div class="flex items-center gap-3">
+        <a href="index.html" class="flex items-center gap-2">
+          <span class="text-2xl">🧪</span>
+          <span class="font-semibold text-lg tracking-tight">FishFarm AI</span>
+        </a>
+        <span class="hidden sm:inline-block text-xs px-2 py-1 rounded-full bg-emerald-500/15 text-emerald-200 border border-emerald-400/40 ml-1">
+          What-if Growth Simulator
+        </span>
+      </div>
+      <nav class="flex gap-2 text-xs">
+        <a href="fish_predictor.html" class="px-3 py-1 rounded-full hover:bg-white/10">Growth</a>
+        <a href="optimizer.html" class="px-3 py-1 rounded-full hover:bg-white/10">Feed</a>
+        <a href="growth_simulator.html" class="px-3 py-1 rounded-full bg-white/15 border border-white/30">Simulator</a>
+      </nav>
+    </header>
+
+    <section class="rounded-3xl bg-slate-900/70 border border-emerald-300/40 p-5 sm:p-6">
+      <h2 class="text-xl sm:text-2xl font-semibold mb-2">Play with Parameters</h2>
+      <p class="text-xs sm:text-sm text-slate-200/80 mb-4">
+        Move the sliders to see how temperature, pH and feed change the predicted daily growth rate.
+      </p>
+
+      <div class="grid lg:grid-cols-[1.2fr,0.9fr] gap-6 items-start">
+        <!-- Sliders -->
+        <div class="space-y-5">
+          <div>
+            <div class="flex justify-between text-xs mb-1">
+              <span>Temperature (°C)</span>
+              <span id="temp-label" class="font-semibold">28.0 °C</span>
+            </div>
+            <input id="temp" type="range" min="20" max="36" step="0.1"
+                   class="w-full" value="28" oninput="updateLabelsAndPredict()">
+            <p class="text-[0.7rem] text-slate-300/80 mt-1">
+              Typical ideal range for many warm-water species: 26–30 °C.
+            </p>
+          </div>
+
+          <div>
+            <div class="flex justify-between text-xs mb-1">
+              <span>pH Level</span>
+              <span id="ph-label" class="font-semibold">7.5</span>
+            </div>
+            <input id="ph" type="range" min="5.5" max="9.5" step="0.1"
+                   class="w-full" value="7.5" oninput="updateLabelsAndPredict()">
+            <p class="text-[0.7rem] text-slate-300/80 mt-1">
+              Most freshwater species: roughly 6.5–8.5.
+            </p>
+          </div>
+
+          <div>
+            <div class="flex justify-between text-xs mb-1">
+              <span>Food Amount (g)</span>
+              <span id="food-label" class="font-semibold">120 g</span>
+            </div>
+            <input id="food" type="range" min="50" max="500" step="10"
+                   class="w-full" value="120" oninput="updateLabelsAndPredict()">
+            <p class="text-[0.7rem] text-slate-300/80 mt-1">
+              Higher feed usually increases growth but can harm water quality if overdone.
+            </p>
+          </div>
+        </div>
+
+        <!-- Result Panel -->
+        <div class="rounded-2xl bg-slate-950/70 border border-emerald-300/40 p-4 flex flex-col gap-3">
+          <div>
+            <p class="text-xs uppercase tracking-[0.18em] text-slate-300/80">Predicted Growth</p>
+            <p id="growth-result" class="mt-1 text-3xl font-semibold text-emerald-300">
+              -- g/day
+            </p>
+          </div>
+          <div id="growth-comment" class="text-xs text-slate-200/85">
+            Adjust the sliders to see how growth changes.
+          </div>
+          <div class="mt-2 text-[0.7rem] text-slate-300/80 border-t border-slate-700 pt-3">
+            Tip: Use this simulator to understand how sensitive your growth is to water quality
+            and feeding; then use the main Growth Predictor and Feed Optimizer with real data.
+          </div>
+        </div>
+      </div>
+
+      <p id="status" class="text-[0.7rem] text-slate-200/80 mt-4"></p>
+    </section>
+  </div>
+
+  <script>
+    let debounceTimer = null;
+
+    function updateLabelsAndPredict() {
+      const temp = parseFloat(document.getElementById("temp").value);
+      const ph = parseFloat(document.getElementById("ph").value);
+      const food = parseFloat(document.getElementById("food").value);
+
+      document.getElementById("temp-label").textContent = temp.toFixed(1) + " °C";
+      document.getElementById("ph-label").textContent = ph.toFixed(1);
+      document.getElementById("food-label").textContent = food.toFixed(0) + " g";
+
+      if (debounceTimer) clearTimeout(debounceTimer);
+      debounceTimer = setTimeout(predictGrowth, 250);
+    }
+
+    async function predictGrowth() {
+      const status = document.getElementById("status");
+      const resultEl = document.getElementById("growth-result");
+      const commentEl = document.getElementById("growth-comment");
+
+      const temp = parseFloat(document.getElementById("temp").value);
+      const ph = parseFloat(document.getElementById("ph").value);
+      const food = parseFloat(document.getElementById("food").value);
+
+      status.textContent = "Updating prediction...";
+      status.className = "text-[0.7rem] text-slate-200/80 mt-4";
+
+      try {
+        const res = await fetch("http://127.0.0.1:8000/predict_growth", {
+          method: "POST",
+          headers: {"Content-Type": "application/json"},
+          body: JSON.stringify({ temperature: temp, ph, food_amount: food })
+        });
+        if (!res.ok) {
+          status.textContent = "Server error: " + res.status;
+          status.className = "text-[0.7rem] text-rose-300 mt-4";
+          return;
+        }
+        const data = await res.json();
+        const growth = data.predicted_growth_rate;
+        resultEl.textContent = growth.toFixed(3) + " g/day";
+
+        // simple comment logic
+        if (growth <= 0) {
+          commentEl.textContent = "Predicted growth is zero or negative. Check if parameters are far from ideal.";
+        } else if (growth < 1) {
+          commentEl.textContent = "Growth is on the lower side. Try improving temperature or feed amount.";
+        } else if (growth < 3) {
+          commentEl.textContent = "Growth is moderate. Fine-tune your parameters or monitor water quality.";
+        } else {
+          commentEl.textContent = "High growth predicted. Make sure water quality stays in safe ranges.";
+        }
+
+        status.textContent = "Prediction updated.";
+        status.className = "text-[0.7rem] text-emerald-300 mt-4";
+      } catch (err) {
+        console.error(err);
+        status.textContent = "Network error. Is the backend running?";
+        status.className = "text-[0.7rem] text-rose-300 mt-4";
+      }
+    }
+
+    // initial prediction
+    updateLabelsAndPredict();
+  </script>
+</body>
+</html>

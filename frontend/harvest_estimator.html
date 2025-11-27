@@ -1,0 +1,128 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <title>Harvest Estimator – FishFarm AI</title>
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <script src="https://cdn.tailwindcss.com"></script>
+  <style>
+    body {
+      min-height: 100vh;
+      background: radial-gradient(circle at 90% 0%, #22c55e 0, #020617 45%, #0b1120 100%);
+    }
+  </style>
+</head>
+<body class="text-slate-100">
+  <div class="max-w-4xl mx-auto px-4 py-6 lg:py-8">
+    <header class="flex items-center justify-between mb-6">
+      <div class="flex items-center gap-3">
+        <a href="index.html" class="flex items-center gap-2">
+          <span class="text-2xl">🎯</span>
+          <span class="font-semibold text-lg tracking-tight">FishFarm AI</span>
+        </a>
+        <span class="hidden sm:inline-block text-xs px-2 py-1 rounded-full bg-emerald-500/15 text-emerald-200 border border-emerald-400/40 ml-1">
+          Harvest Estimator
+        </span>
+      </div>
+      <nav class="flex gap-2 text-xs">
+        <a href="fish_predictor.html" class="px-3 py-1 rounded-full hover:bg-white/10">Growth</a>
+        <a href="optimizer.html" class="px-3 py-1 rounded-full hover:bg-white/10">Feed</a>
+        <a href="disease.html" class="px-3 py-1 rounded-full hover:bg-white/10">Health</a>
+      </nav>
+    </header>
+
+    <section class="rounded-3xl bg-slate-900/70 border border-emerald-300/40 p-5 sm:p-6">
+      <h2 class="text-xl sm:text-2xl font-semibold mb-2">Estimate Harvest Date</h2>
+      <p class="text-xs sm:text-sm text-slate-200/80 mb-4">
+        Use current weight, target market weight and expected daily growth to see how many days are left.
+      </p>
+
+      <div class="grid sm:grid-cols-3 gap-4">
+        <div class="space-y-1">
+          <label class="text-xs uppercase tracking-wide">Fish Species</label>
+          <input id="species" class="w-full rounded-2xl bg-slate-950/60 border border-emerald-300/40 px-3 py-2 text-sm" placeholder="Tilapia">
+        </div>
+        <div class="space-y-1">
+          <label class="text-xs uppercase tracking-wide">Current Avg Weight (g)</label>
+          <input id="current" type="number" step="0.1"
+                 class="w-full rounded-2xl bg-slate-950/60 border border-emerald-300/40 px-3 py-2 text-sm" placeholder="220">
+        </div>
+        <div class="space-y-1">
+          <label class="text-xs uppercase tracking-wide">Target Market Weight (g)</label>
+          <input id="target" type="number" step="0.1"
+                 class="w-full rounded-2xl bg-slate-950/60 border border-emerald-300/40 px-3 py-2 text-sm" placeholder="500">
+        </div>
+        <div class="space-y-1">
+          <label class="text-xs uppercase tracking-wide">Daily Growth (g/day)</label>
+          <input id="growth" type="number" step="0.1"
+                 class="w-full rounded-2xl bg-slate-950/60 border border-emerald-300/40 px-3 py-2 text-sm" placeholder="Use prediction from Growth tool">
+        </div>
+      </div>
+
+      <div class="mt-5 flex flex-wrap items-center gap-3">
+        <button onclick="estimate()" 
+                class="inline-flex items-center gap-2 px-5 py-2.5 rounded-full bg-emerald-500 hover:bg-emerald-400 text-sm font-medium shadow-lg shadow-emerald-500/40 transition">
+          <span>Estimate</span>
+          <span>📆</span>
+        </button>
+        <p id="status" class="text-xs text-slate-200/80"></p>
+      </div>
+
+      <div class="mt-6 rounded-2xl bg-slate-950/60 border border-emerald-300/30 p-4 flex flex-col sm:flex-row sm:items-center sm:justify-between gap-3">
+        <div>
+          <p class="text-xs uppercase tracking-[0.18em] text-slate-300/80">Days Needed</p>
+          <p id="days" class="mt-1 text-2xl font-semibold text-emerald-300">-- days</p>
+        </div>
+        <div class="text-xs text-slate-200/85">
+          <p class="font-semibold mb-1">Tip:</p>
+          <p>
+            Combine this with the Feed Optimizer. If days remaining is too high or low,
+            adjust feed or harvest plan.
+          </p>
+        </div>
+      </div>
+    </section>
+  </div>
+
+  <script>
+    async function estimate() {
+      const status = document.getElementById("status");
+      const daysEl = document.getElementById("days");
+
+      const current = parseFloat(document.getElementById("current").value);
+      const target = parseFloat(document.getElementById("target").value);
+      const growth = parseFloat(document.getElementById("growth").value);
+
+      if (isNaN(current) || isNaN(target) || isNaN(growth)) {
+        status.textContent = "Please fill all numeric fields.";
+        status.className = "text-xs text-rose-300";
+        return;
+      }
+
+      status.textContent = "Calculating...";
+      status.className = "text-xs text-slate-200/80";
+
+      try {
+        const res = await fetch("http://127.0.0.1:8000/estimate_harvest_date", {
+          method: "POST",
+          headers: {"Content-Type": "application/json"},
+          body: JSON.stringify({ current_weight: current, target_weight: target, daily_growth: growth })
+        });
+        if (!res.ok) {
+          status.textContent = "Server error: " + res.status;
+          status.className = "text-xs text-rose-300";
+          return;
+        }
+        const data = await res.json();
+        daysEl.textContent = data.days_needed + " days";
+        status.textContent = "Estimate updated.";
+        status.className = "text-xs text-emerald-300";
+      } catch (err) {
+        console.error(err);
+        status.textContent = "Network error. Is the backend running?";
+        status.className = "text-xs text-rose-300";
+      }
+    }
+  </script>
+</body>
+</html>

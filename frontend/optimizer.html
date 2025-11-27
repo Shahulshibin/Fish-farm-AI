@@ -1,0 +1,182 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <title>Feed Optimizer – FishFarm AI</title>
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <script src="https://cdn.tailwindcss.com"></script>
+  <style>
+    body {
+      min-height: 100vh;
+      background: radial-gradient(circle at 90% 10%, #22c55e 0, #020617 45%, #0b1120 100%);
+    }
+    .glass-card {
+      background: linear-gradient(135deg, rgba(15,23,42,0.9), rgba(21,128,61,0.65));
+      backdrop-filter: blur(20px);
+    }
+  </style>
+</head>
+<body class="text-slate-100">
+  <div class="max-w-5xl mx-auto px-4 py-5 lg:py-8">
+    <header class="flex items-center justify-between mb-6">
+      <div class="flex items-center gap-3">
+        <a href="index.html" class="flex items-center gap-2">
+          <span class="text-2xl">🐡</span>
+          <span class="font-semibold text-lg tracking-tight">FishFarm AI</span>
+        </a>
+        <span class="hidden sm:inline-block text-xs px-2 py-1 rounded-full bg-emerald-500/15 text-emerald-200 border border-emerald-400/40 ml-1">
+          Feed Optimizer
+        </span>
+      </div>
+      <nav class="flex gap-2 text-xs">
+        <a href="fish_predictor.html" class="px-3 py-1 rounded-full hover:bg-white/10">Growth</a>
+        <a href="optimizer.html" class="px-3 py-1 rounded-full bg-white/15 border border-white/30">Feed</a>
+        <a href="disease.html" class="px-3 py-1 rounded-full hover:bg-white/10">Health</a>
+      </nav>
+    </header>
+
+    <main class="grid lg:grid-cols-[1.2fr,0.9fr] gap-6 items-start">
+      <section class="glass-card rounded-3xl border border-emerald-300/40 p-5 sm:p-6 shadow-2xl">
+        <div class="flex items-center justify-between gap-4 mb-4">
+          <div>
+            <h2 class="text-xl sm:text-2xl font-semibold">Plan Today’s Feed</h2>
+            <p class="text-xs sm:text-sm text-slate-200/80 mt-1">
+              Enter your stock’s current weight, target weight and days left to harvest.
+            </p>
+          </div>
+          <div class="px-3 py-2 rounded-2xl bg-emerald-500/20 border border-emerald-300/60 flex flex-col text-xs items-center">
+            <span class="text-base mb-0.5">🥗</span>
+            <span class="uppercase tracking-[0.12em] text-[0.6rem]">Feed Plan</span>
+          </div>
+        </div>
+
+        <div class="grid sm:grid-cols-3 gap-4 mt-4">
+          <div class="space-y-1">
+            <label for="current" class="text-xs uppercase tracking-wide text-slate-200/90">Current Avg Weight (g)</label>
+            <input id="current" type="number" step="0.1"
+              class="w-full rounded-2xl bg-slate-900/50 border border-emerald-300/40 px-3 py-2 text-sm focus:outline-none focus:ring-2 focus:ring-emerald-400/70"
+              placeholder="e.g. 220">
+          </div>
+
+          <div class="space-y-1">
+            <label for="target" class="text-xs uppercase tracking-wide text-slate-200/90">Target Avg Weight (g)</label>
+            <input id="target" type="number" step="0.1"
+              class="w-full rounded-2xl bg-slate-900/50 border border-emerald-300/40 px-3 py-2 text-sm focus:outline-none focus:ring-2 focus:ring-emerald-400/70"
+              placeholder="e.g. 500">
+          </div>
+
+          <div class="space-y-1">
+            <label for="days" class="text-xs uppercase tracking-wide text-slate-200/90">Days to Harvest</label>
+            <input id="days" type="number"
+              class="w-full rounded-2xl bg-slate-900/50 border border-emerald-300/40 px-3 py-2 text-sm focus:outline-none focus:ring-2 focus:ring-emerald-400/70"
+              placeholder="e.g. 60">
+          </div>
+        </div>
+
+        <div class="mt-5 flex flex-wrap items-center gap-3">
+          <button onclick="optimize()" 
+            class="inline-flex items-center gap-2 px-5 py-2.5 rounded-full bg-emerald-500 hover:bg-emerald-400 text-sm font-medium shadow-lg shadow-emerald-500/40 transition">
+            <span>Calculate Feed</span>
+            <span>📦</span>
+          </button>
+          <button onclick="resetOpt()"
+            class="text-xs px-3 py-2 rounded-full bg-white/5 hover:bg-white/10 border border-white/10">
+            Clear inputs
+          </button>
+          <p id="optstatus" class="text-xs text-slate-200/80"></p>
+        </div>
+
+        <!-- Result card -->
+        <div class="mt-6 rounded-2xl border border-emerald-300/30 bg-slate-950/40 p-4">
+          <p class="text-xs uppercase tracking-[0.18em] text-slate-300/80">Recommended Feed Today</p>
+          <p id="optres" class="mt-2 text-2xl font-semibold text-emerald-300">
+            -- g (for today)
+          </p>
+          <p class="mt-1 text-xs text-slate-300/80">
+            Use this as a guideline. Adjust slightly based on fish appetite, weather, and actual pond observations.
+          </p>
+        </div>
+      </section>
+
+      <aside class="rounded-3xl bg-slate-950/50 border border-slate-700/70 p-4 sm:p-5">
+        <h3 class="text-sm font-semibold flex items-center gap-2">
+          <span class="text-lg">📏</span> How to use this plan
+        </h3>
+        <ul class="mt-3 space-y-2 text-xs text-slate-300/90">
+          <li>• Split daily feed into 2–4 meals to reduce waste.</li>
+          <li>• Watch feeding behaviour closely for the next few days.</li>
+          <li>• If fish are leaving pellets, reduce by 5–10% the next day.</li>
+          <li>• Combine this with growth prediction to fine-tune your stocking density and schedule.</li>
+        </ul>
+
+        <div class="mt-4 text-xs border-t border-slate-700 pt-3">
+          <p class="font-semibold mb-1">Check health before increasing feed</p>
+          <p>If water quality is poor or disease risk is high, adjust feeding carefully.</p>
+          <a href="disease.html" class="inline-flex items-center gap-1 mt-2 text-emerald-300 hover:text-emerald-200">
+            Go to Disease Risk <span>↗</span>
+          </a>
+        </div>
+      </aside>
+    </main>
+  </div>
+
+  <script>
+    async function optimize() {
+      const statusEl = document.getElementById("optstatus");
+      const resEl = document.getElementById("optres");
+
+      const current = parseFloat(document.getElementById("current").value);
+      const target = parseFloat(document.getElementById("target").value);
+      const days = parseInt(document.getElementById("days").value);
+
+      if (isNaN(current) || isNaN(target) || isNaN(days)) {
+        statusEl.textContent = "Please fill all fields with valid numbers.";
+        statusEl.className = "text-xs text-rose-300";
+        return;
+      }
+
+      statusEl.textContent = "Calculating feed plan...";
+      statusEl.className = "text-xs text-slate-200/80";
+
+      try {
+        const res = await fetch("http://127.0.0.1:8000/optimize_feed", {
+          method: "POST",
+          headers: {"Content-Type": "application/json"},
+          body: JSON.stringify({
+            current_weight: current,
+            target_weight: target,
+            days_left: days
+          })
+        });
+
+        if (!res.ok) {
+          const txt = await res.text();
+          console.error(txt);
+          statusEl.textContent = "Server error: " + res.status;
+          statusEl.className = "text-xs text-rose-300";
+          return;
+        }
+
+        const data = await res.json();
+        const value = data.feed_for_today;
+        resEl.textContent = value.toFixed(2) + " g (for today)";
+        statusEl.textContent = "Plan updated.";
+        statusEl.className = "text-xs text-emerald-300";
+      } catch (err) {
+        console.error(err);
+        statusEl.textContent = "Network error. Is the backend running?";
+        statusEl.className = "text-xs text-rose-300";
+      }
+    }
+
+    function resetOpt() {
+      document.getElementById("current").value = "";
+      document.getElementById("target").value = "";
+      document.getElementById("days").value = "";
+      document.getElementById("optres").textContent = "-- g (for today)";
+      document.getElementById("optstatus").textContent = "";
+    }
+  </script>
+</body>
+</html>
+<!DOCTYPE html>

@@ -1,0 +1,214 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <title>Growth Prediction – FishFarm AI</title>
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <script src="https://cdn.tailwindcss.com"></script>
+  <style>
+    body {
+      min-height: 100vh;
+      background: radial-gradient(circle at 10% 0%, #22d3ee 0, #020617 45%, #0b1120 100%);
+    }
+    .glass-card {
+      background: linear-gradient(135deg, rgba(15,23,42,0.85), rgba(15,118,110,0.7));
+      backdrop-filter: blur(20px);
+    }
+    .fish-tag {
+      animation: gentle 5s ease-in-out infinite;
+    }
+    @keyframes gentle {
+      0%,100% { transform: translateY(0); }
+      50% { transform: translateY(-4px); }
+    }
+  </style>
+</head>
+<body class="text-slate-100">
+  <div class="max-w-5xl mx-auto px-4 py-5 lg:py-8">
+    <!-- Top nav -->
+    <header class="flex items-center justify-between mb-6">
+      <div class="flex items-center gap-3">
+        <a href="index.html" class="flex items-center gap-2">
+          <span class="text-2xl">🐟</span>
+          <span class="font-semibold text-lg tracking-tight">FishFarm AI</span>
+        </a>
+        <span class="hidden sm:inline-block text-xs px-2 py-1 rounded-full bg-emerald-500/15 text-emerald-200 border border-emerald-400/40 ml-1">
+          Growth Prediction
+        </span>
+      </div>
+      <nav class="flex gap-2 text-xs">
+        <a href="fish_predictor.html" class="px-3 py-1 rounded-full bg-white/15 border border-white/30">Growth</a>
+        <a href="optimizer.html" class="px-3 py-1 rounded-full hover:bg-white/10">Feed</a>
+        <a href="disease.html" class="px-3 py-1 rounded-full hover:bg-white/10">Health</a>
+      </nav>
+    </header>
+
+    <main class="grid lg:grid-cols-[1.2fr,0.9fr] gap-6 items-start">
+      <!-- Form card -->
+      <section class="glass-card rounded-3xl border border-cyan-300/40 p-5 sm:p-6 shadow-2xl">
+        <div class="flex items-center justify-between gap-4 mb-4">
+          <div>
+            <h2 class="text-xl sm:text-2xl font-semibold">Predict Daily Growth</h2>
+            <p class="text-xs sm:text-sm text-slate-200/80 mt-1">
+              Enter today’s pond parameters. We’ll estimate the expected growth rate.
+            </p>
+          </div>
+          <div class="fish-tag px-3 py-2 rounded-2xl bg-cyan-500/20 border border-cyan-300/60 flex flex-col text-xs items-center">
+            <span class="text-base mb-0.5">🐠</span>
+            <span class="uppercase tracking-[0.15em] text-[0.6rem]">Live Pond</span>
+          </div>
+        </div>
+
+        <div class="grid sm:grid-cols-3 gap-4 mt-4">
+          <div class="space-y-1">
+            <label for="temp" class="text-xs uppercase tracking-wide text-slate-200/90">Temperature (°C)</label>
+            <input id="temp" type="number" step="0.1"
+              class="w-full rounded-2xl bg-slate-900/50 border border-cyan-300/40 px-3 py-2 text-sm focus:outline-none focus:ring-2 focus:ring-cyan-400/70"
+              placeholder="e.g. 28.5">
+          </div>
+
+          <div class="space-y-1">
+            <label for="ph" class="text-xs uppercase tracking-wide text-slate-200/90">pH Level</label>
+            <input id="ph" type="number" step="0.1"
+              class="w-full rounded-2xl bg-slate-900/50 border border-cyan-300/40 px-3 py-2 text-sm focus:outline-none focus:ring-2 focus:ring-cyan-400/70"
+              placeholder="e.g. 7.4">
+          </div>
+
+          <div class="space-y-1">
+            <label for="food" class="text-xs uppercase tracking-wide text-slate-200/90">Food Amount (g)</label>
+            <input id="food" type="number" step="0.01"
+              class="w-full rounded-2xl bg-slate-900/50 border border-cyan-300/40 px-3 py-2 text-sm focus:outline-none focus:ring-2 focus:ring-cyan-400/70"
+              placeholder="e.g. 120">
+          </div>
+        </div>
+
+        <div class="mt-5 flex flex-wrap items-center gap-3">
+          <button onclick="predictGrowth()"
+            class="inline-flex items-center gap-2 px-5 py-2.5 rounded-full bg-cyan-500 hover:bg-cyan-400 text-sm font-medium shadow-lg shadow-cyan-500/40 transition">
+            <span>Predict Growth</span>
+            <span>📊</span>
+          </button>
+          <button onclick="resetFields()"
+            class="text-xs px-3 py-2 rounded-full bg-white/5 hover:bg-white/10 border border-white/10">
+            Clear inputs
+          </button>
+          <p id="status" class="text-xs text-slate-200/80"></p>
+        </div>
+
+        <!-- Result panel -->
+        <div class="mt-6 rounded-2xl border border-cyan-300/30 bg-slate-950/40 p-4 flex items-center justify-between gap-3">
+          <div>
+            <p class="text-xs uppercase tracking-[0.2em] text-slate-300/80">Predicted Growth</p>
+            <p id="result" class="mt-1 text-2xl font-semibold text-cyan-300">
+              -- g/day
+            </p>
+            <p class="mt-1 text-xs text-slate-300/80">
+              This is an approximate growth rate based on the current water and feed values.
+            </p>
+          </div>
+          <div class="text-right text-xs text-slate-300/80">
+            <p>Keep temperature &amp; pH in ideal range.</p>
+            <p class="mt-1 text-[0.7rem]">Small changes daily make a big difference at harvest.</p>
+          </div>
+        </div>
+      </section>
+
+      <!-- Side info card -->
+      <aside class="rounded-3xl bg-slate-950/50 border border-slate-700/70 p-4 sm:p-5">
+        <h3 class="text-sm font-semibold flex items-center gap-2">
+          <span class="text-lg">🌊</span> Growth tips for today
+        </h3>
+        <ul class="mt-3 space-y-2 text-xs text-slate-300/90">
+          <li>• Keep temperature stable throughout the day to avoid stress spikes.</li>
+          <li>• Sudden pH swings are more dangerous than slightly-off pH.</li>
+          <li>• Overfeeding can reduce water quality and actually slow growth.</li>
+          <li>• Track growth daily for 1–2 weeks to see your real pattern.</li>
+        </ul>
+
+        <div class="mt-4 text-xs border-t border-slate-700 pt-3">
+          <p class="font-semibold mb-1">Next steps</p>
+          <p>When you’re happy with the growth rate, use the Feed Optimizer to hit your target harvest date.</p>
+          <a href="optimizer.html" class="inline-flex items-center gap-1 mt-2 text-cyan-300 hover:text-cyan-200">
+            Go to Feed Optimizer <span>↗</span>
+          </a>
+        </div>
+      </aside>
+    </main>
+  </div>
+
+  <script>
+    async function predictGrowth() {
+      const statusEl = document.getElementById("status");
+      const resultEl = document.getElementById("result");
+
+      const temperature = parseFloat(document.getElementById("temp").value);
+      const ph = parseFloat(document.getElementById("ph").value);
+      const foodAmount = parseFloat(document.getElementById("food").value);
+
+      if (isNaN(temperature) || isNaN(ph) || isNaN(foodAmount)) {
+        statusEl.textContent = "Please fill all fields with valid numbers.";
+        statusEl.className = "text-xs text-rose-300";
+        return;
+      }
+
+      statusEl.textContent = "Predicting...";
+      statusEl.className = "text-xs text-slate-200/80";
+
+      try {
+        const res = await fetch("http://127.0.0.1:8000/predict_growth", {
+          method: "POST",
+          headers: {"Content-Type": "application/json"},
+          body: JSON.stringify({
+            temperature: temperature,
+            ph: ph,
+            food_amount: foodAmount
+          })
+        });
+
+        if (!res.ok) {
+          const txt = await res.text();
+          statusEl.textContent = "Server error: " + res.status;
+          console.error(txt);
+          statusEl.className = "text-xs text-rose-300";
+          return;
+        }
+
+        const data = await res.json();
+        const value = data.predicted_growth_rate;
+        resultEl.textContent = value.toFixed(3) + " g/day";
+        statusEl.textContent = "Prediction updated.";
+        statusEl.className = "text-xs text-emerald-300";
+      } catch (err) {
+        console.error(err);
+        statusEl.textContent = "Network error. Is the backend running?";
+        statusEl.className = "text-xs text-rose-300";
+      }
+    }
+
+    function resetFields() {
+      document.getElementById("temp").value = "";
+      document.getElementById("ph").value = "";
+      document.getElementById("food").value = "";
+      document.getElementById("result").textContent = "-- g/day";
+      document.getElementById("status").textContent = "";
+    }
+  </script>
+
+  <script>
+  function applyActivePondToInputs(pondInputId, speciesInputId) {
+    const ponds = JSON.parse(localStorage.getItem("fishfarm_ponds") || "[]");
+    const activeId = localStorage.getItem("fishfarm_active_pond_id");
+    const active = ponds.find(p => String(p.id) === String(activeId));
+    if (!active) return;
+    const pondInput = document.getElementById(pondInputId);
+    const speciesInput = document.getElementById(speciesInputId);
+    if (pondInput) pondInput.value = active.name;
+    if (speciesInput) speciesInput.value = active.species;
+  }
+
+  // Example usage:
+  // applyActivePondToInputs("pond", "species");
+</script>
+
+</body>
+</html>

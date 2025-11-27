@@ -1,0 +1,228 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <title>Water Quality Monitor – FishFarm AI</title>
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <script src="https://cdn.tailwindcss.com"></script>
+  <style>
+    body {
+      min-height: 100vh;
+      background: radial-gradient(circle at 10% 0%, #38bdf8 0, #020617 45%, #0b1120 100%);
+    }
+  </style>
+</head>
+<body class="text-slate-100">
+  <div class="max-w-6xl mx-auto px-4 py-6 lg:py-8">
+    <header class="flex items-center justify-between mb-6">
+      <div class="flex items-center gap-3">
+        <a href="index.html" class="flex items-center gap-2">
+          <span class="text-2xl">🌊</span>
+          <span class="font-semibold text-lg tracking-tight">FishFarm AI</span>
+        </a>
+        <span class="hidden sm:inline-block text-xs px-2 py-1 rounded-full bg-cyan-500/15 text-cyan-200 border border-cyan-400/40 ml-1">
+          Water Quality Monitor
+        </span>
+      </div>
+      <nav class="flex gap-2 text-xs">
+        <a href="fish_predictor.html" class="px-3 py-1 rounded-full hover:bg-white/10">Growth</a>
+        <a href="optimizer.html" class="px-3 py-1 rounded-full hover:bg-white/10">Feed</a>
+        <a href="disease.html" class="px-3 py-1 rounded-full hover:bg-white/10">Health</a>
+        <a href="water_quality.html" class="px-3 py-1 rounded-full bg-white/15 border border-white/30">Water</a>
+      </nav>
+    </header>
+
+    <main class="grid lg:grid-cols-[1.1fr,1fr] gap-6 items-start">
+      <!-- Add form -->
+      <section class="rounded-3xl bg-slate-900/70 border border-cyan-300/40 p-5 sm:p-6">
+        <h2 class="text-xl sm:text-2xl font-semibold mb-2">Log Water Parameters</h2>
+        <p class="text-xs sm:text-sm text-slate-200/80 mb-4">
+          Save today's water reading for any pond. We keep a history you can review later.
+        </p>
+
+        <div class="grid sm:grid-cols-2 gap-4">
+          <div class="space-y-1">
+            <label class="text-xs uppercase tracking-wide">Pond Name</label>
+            <input id="pond" class="w-full rounded-2xl bg-slate-950/60 border border-cyan-300/40 px-3 py-2 text-sm"
+                   placeholder="Pond A">
+          </div>
+          <div class="space-y-1">
+            <label class="text-xs uppercase tracking-wide">Fish Species</label>
+            <input id="species" class="w-full rounded-2xl bg-slate-950/60 border border-cyan-300/40 px-3 py-2 text-sm"
+                   placeholder="Tilapia, Rohu, ...">
+          </div>
+          <div class="space-y-1">
+            <label class="text-xs uppercase tracking-wide">Temperature (°C)</label>
+            <input id="temp" type="number" step="0.1"
+                   class="w-full rounded-2xl bg-slate-950/60 border border-cyan-300/40 px-3 py-2 text-sm"
+                   placeholder="28.5">
+          </div>
+          <div class="space-y-1">
+            <label class="text-xs uppercase tracking-wide">pH Level</label>
+            <input id="ph" type="number" step="0.1"
+                   class="w-full rounded-2xl bg-slate-950/60 border border-cyan-300/40 px-3 py-2 text-sm"
+                   placeholder="7.4">
+          </div>
+          <div class="space-y-1">
+            <label class="text-xs uppercase tracking-wide">Ammonia (mg/L)</label>
+            <input id="ammonia" type="number" step="0.01"
+                   class="w-full rounded-2xl bg-slate-950/60 border border-cyan-300/40 px-3 py-2 text-sm"
+                   placeholder="0.3">
+          </div>
+          <div class="space-y-1">
+            <label class="text-xs uppercase tracking-wide">Notes (optional)</label>
+            <input id="notes"
+                   class="w-full rounded-2xl bg-slate-950/60 border border-cyan-300/40 px-3 py-2 text-sm"
+                   placeholder="Cloudy water, heavy rain, etc.">
+          </div>
+        </div>
+
+        <div class="mt-5 flex flex-wrap items-center gap-3">
+          <button onclick="saveLog()"
+                  class="inline-flex items-center gap-2 px-5 py-2.5 rounded-full bg-cyan-500 hover:bg-cyan-400 text-sm font-medium shadow-lg shadow-cyan-500/40 transition">
+            <span>Save Reading</span>
+            <span>💾</span>
+          </button>
+          <button onclick="loadLogs()"
+                  class="text-xs px-3 py-2 rounded-full bg-white/5 hover:bg-white/10 border border-white/10">
+            Refresh Table
+          </button>
+          <p id="status" class="text-xs text-slate-200/80"></p>
+        </div>
+      </section>
+
+      <!-- History -->
+      <section class="rounded-3xl bg-slate-900/70 border border-slate-600/60 p-4 sm:p-5">
+        <div class="flex items-center justify-between mb-3">
+          <h3 class="text-sm font-semibold">Recent Water Readings</h3>
+          <span class="text-[0.7rem] text-slate-300/80">Latest 20 entries</span>
+        </div>
+
+        <div class="overflow-x-auto text-xs">
+          <table class="min-w-full border-separate border-spacing-y-1">
+            <thead class="text-[0.7rem] text-slate-300/80">
+              <tr>
+                <th class="text-left px-2 py-1">Time</th>
+                <th class="text-left px-2 py-1">Pond</th>
+                <th class="text-left px-2 py-1">Species</th>
+                <th class="text-left px-2 py-1">Temp</th>
+                <th class="text-left px-2 py-1">pH</th>
+                <th class="text-left px-2 py-1">NH₃</th>
+                <th class="text-left px-2 py-1">Notes</th>
+              </tr>
+            </thead>
+            <tbody id="logs-body"></tbody>
+          </table>
+        </div>
+      </section>
+    </main>
+  </div>
+
+  <script>
+    function colorClass(value, type) {
+      if (type === "temp") {
+        if (value < 24 || value > 32) return "text-rose-300";
+        if (value < 26 || value > 30) return "text-amber-300";
+        return "text-emerald-300";
+      }
+      if (type === "ph") {
+        if (value < 6.5 || value > 9) return "text-rose-300";
+        if (value < 7 || value > 8.5) return "text-amber-300";
+        return "text-emerald-300";
+      }
+      if (type === "ammonia") {
+        if (value > 1) return "text-rose-300";
+        if (value > 0.5) return "text-amber-300";
+        return "text-emerald-300";
+      }
+      return "";
+    }
+
+    async function saveLog() {
+      const status = document.getElementById("status");
+      const pond = document.getElementById("pond").value.trim();
+      const species = document.getElementById("species").value.trim();
+      const temp = parseFloat(document.getElementById("temp").value);
+      const ph = parseFloat(document.getElementById("ph").value);
+      const ammonia = parseFloat(document.getElementById("ammonia").value);
+      const notes = document.getElementById("notes").value.trim();
+
+      if (!pond || !species || isNaN(temp) || isNaN(ph) || isNaN(ammonia)) {
+        status.textContent = "Please fill all required fields with valid values.";
+        status.className = "text-xs text-rose-300";
+        return;
+      }
+
+      status.textContent = "Saving...";
+      status.className = "text-xs text-slate-200/80";
+
+      try {
+        const res = await fetch("http://127.0.0.1:8000/water_log/add", {
+          method: "POST",
+          headers: {"Content-Type": "application/json"},
+          body: JSON.stringify({ pond_name: pond, species, temperature: temp, ph, ammonia, notes })
+        });
+
+        if (!res.ok) {
+          status.textContent = "Server error: " + res.status;
+          status.className = "text-xs text-rose-300";
+          return;
+        }
+
+        status.textContent = "Saved!";
+        status.className = "text-xs text-emerald-300";
+        loadLogs();
+      } catch (err) {
+        console.error(err);
+        status.textContent = "Network error. Is the backend running?";
+        status.className = "text-xs text-rose-300";
+      }
+    }
+
+    async function loadLogs() {
+      const tbody = document.getElementById("logs-body");
+      tbody.innerHTML = "";
+      try {
+        const res = await fetch("http://127.0.0.1:8000/water_log/list?limit=20");
+        if (!res.ok) return;
+        const data = await res.json();
+        data.reverse().forEach(row => {
+          const tr = document.createElement("tr");
+          tr.className = "bg-slate-950/60 hover:bg-slate-800/70 transition";
+
+          tr.innerHTML = `
+            <td class="px-2 py-1">${row.timestamp.replace("T", " ")}</td>
+            <td class="px-2 py-1">${row.pond_name}</td>
+            <td class="px-2 py-1">${row.species}</td>
+            <td class="px-2 py-1 ${colorClass(row.temperature, "temp")}">${row.temperature.toFixed(1)}</td>
+            <td class="px-2 py-1 ${colorClass(row.ph, "ph")}">${row.ph.toFixed(1)}</td>
+            <td class="px-2 py-1 ${colorClass(row.ammonia, "ammonia")}">${row.ammonia.toFixed(2)}</td>
+            <td class="px-2 py-1 text-slate-300/80">${row.notes}</td>
+          `;
+          tbody.appendChild(tr);
+        });
+      } catch (err) {
+        console.error(err);
+      }
+    }
+
+    loadLogs();
+  </script>
+<script>
+  function applyActivePondToInputs(pondInputId, speciesInputId) {
+    const ponds = JSON.parse(localStorage.getItem("fishfarm_ponds") || "[]");
+    const activeId = localStorage.getItem("fishfarm_active_pond_id");
+    const active = ponds.find(p => String(p.id) === String(activeId));
+    if (!active) return;
+    const pondInput = document.getElementById(pondInputId);
+    const speciesInput = document.getElementById(speciesInputId);
+    if (pondInput) pondInput.value = active.name;
+    if (speciesInput) speciesInput.value = active.species;
+  }
+
+  // Example usage:
+  // applyActivePondToInputs("pond", "species");
+</script>
+
+</body>
+</html>

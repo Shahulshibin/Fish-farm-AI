@@ -1,0 +1,128 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <title>FishFarm AI Dashboard</title>
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <script src="https://cdn.tailwindcss.com"></script>
+  <style>
+    body {
+      background: radial-gradient(circle at 20% 20%, #1e3a8a 0, #020617 45%, #0b1120 100%);
+      min-height: 100vh;
+      overflow-x: hidden;
+    }
+
+    .bubble {
+      position: absolute;
+      border-radius: 9999px;
+      opacity: 0.2;
+      animation: float 18s linear infinite;
+    }
+    .bubble:nth-child(1) { width: 140px; height: 140px; left: 5%; bottom: -160px; animation-duration: 22s; }
+    .bubble:nth-child(2) { width: 90px; height: 90px; left: 30%; bottom: -120px; animation-duration: 18s; }
+    .bubble:nth-child(3) { width: 200px; height: 200px; left: 65%; bottom: -220px; animation-duration: 26s; }
+    .bubble:nth-child(4) { width: 70px; height: 70px; left: 80%; bottom: -100px; animation-duration: 16s; }
+
+    @keyframes float {
+      0% { transform: translateY(0) translateX(0); }
+      100% { transform: translateY(-120vh) translateX(20px); }
+    }
+
+    .swim {
+      animation: swim 8s ease-in-out infinite;
+    }
+    @keyframes swim {
+      0% { transform: translateX(0px); }
+      50% { transform: translateX(20px); }
+      100% { transform: translateX(0px); }
+    }
+  </style>
+</head>
+<body class="text-slate-100 relative">
+
+  <!-- Bubbles -->
+  <div class="bubble bg-cyan-400"></div>
+  <div class="bubble bg-sky-500"></div>
+  <div class="bubble bg-blue-500"></div>
+  <div class="bubble bg-cyan-300"></div>
+
+  <div class="relative z-10 max-w-6xl mx-auto px-4 py-6 lg:py-10">
+
+    <!-- Header -->
+    <header class="flex items-center justify-between">
+      <div class="flex items-center gap-3">
+        <div class="w-10 h-10 rounded-full bg-cyan-400/20 border border-cyan-300/40 flex items-center justify-center">
+          <span class="text-2xl swim">🐟</span>
+        </div>
+        <div>
+          <h1 class="text-xl font-semibold">FishFarm AI</h1>
+          <p class="text-xs text-slate-300/80">Smart Fish Farm Management System</p>
+        </div>
+      </div>
+      <nav class="hidden sm:flex gap-3 text-xs">
+        <a href="index.html" class="px-3 py-1 rounded-full bg-white/10 hover:bg-white/20 transition">Dashboard</a>
+        <a href="ponds.html" class="px-3 py-1 rounded-full hover:bg-white/10">Ponds</a>
+        <a href="fish_predictor.html" class="px-3 py-1 rounded-full hover:bg-white/10">Growth</a>
+        <a href="optimizer.html" class="px-3 py-1 rounded-full hover:bg-white/10">Feed</a>
+        <a href="disease.html" class="px-3 py-1 rounded-full hover:bg-white/10">Health</a>
+        <a href="water_quality.html" class="px-3 py-1 rounded-full hover:bg-white/10">Water</a>
+      </nav>
+    </header>
+
+    <!-- Hero Section -->
+    <section class="mt-10 grid gap-8 lg:grid-cols-2 items-center">
+      <div>
+        <span class="inline-block px-3 py-1 text-xs rounded-full bg-emerald-500/15 text-emerald-300 border border-emerald-400/40">AI Powered Fish Farming</span>
+        <h2 class="mt-4 text-3xl lg:text-4xl font-bold leading-tight">
+          Intelligent Monitoring & Optimization
+          <span class="block text-cyan-300">For Modern Aquaculture</span>
+        </h2>
+        <p class="mt-3 text-sm text-slate-200/80 max-w-md">
+          Predict growth, optimize feed, track water quality, monitor disease risk and manage ponds using machine learning.
+        </p>
+        <div class="mt-5 flex gap-3">
+          <a href="fish_predictor.html" class="px-5 py-2 rounded-full bg-cyan-500 hover:bg-cyan-400 text-sm font-medium">Start Prediction</a>
+          <a href="ponds.html" class="px-5 py-2 rounded-full bg-white/10 hover:bg-white/20 text-sm font-medium">Manage Ponds</a>
+        </div>
+      </div>
+
+      <!-- Feature Grid -->
+      <div class="bg-white/10 backdrop-blur-xl rounded-3xl p-6 border border-white/10 shadow-xl">
+        <h3 class="text-sm uppercase tracking-widest text-slate-300/80 mb-3">System Features</h3>
+        <div class="grid gap-4 sm:grid-cols-2">
+
+          <a href="fish_predictor.html" class="feature-card">📈 Growth Prediction</a>
+          <a href="optimizer.html" class="feature-card">🥗 Feed Optimization</a>
+          <a href="disease.html" class="feature-card">🩺 Disease Risk</a>
+          <a href="water_quality.html" class="feature-card">💧 Water Monitor</a>
+          <a href="harvest_estimator.html" class="feature-card">🎯 Harvest Estimator</a>
+          <a href="cost_calculator.html" class="feature-card">💰 Cost Calculator</a>
+          <a href="feed_stock.html" class="feature-card">📦 Feed Stock</a>
+          <a href="ponds.html" class="feature-card">📋 Pond Manager</a>
+          <a href="growth_simulator.html" class="feature-card">🧪 Growth Simulator</a>
+
+        </div>
+      </div>
+    </section>
+  </div>
+
+  <style>
+    .feature-card {
+      display: block;
+      padding: 16px;
+      background: rgba(15,23,42,0.7);
+      border-radius: 16px;
+      border: 1px solid rgba(148,163,184,0.2);
+      color: #e2e8f0;
+      font-size: 0.9rem;
+      font-weight: 500;
+      transition: all 0.2s ease;
+    }
+    .feature-card:hover {
+      transform: translateY(-4px);
+      background: rgba(15,23,42,1);
+      border-color: #67e8f9;
+    }
+  </style>
+</body>
+</html>
